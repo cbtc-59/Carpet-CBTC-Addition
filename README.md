@@ -1,5 +1,9 @@
 # Carpet CBTC Addition
 
+[![License](https://img.shields.io/github/license/cbtc-59/Carpet-CBTC-Addition)](LICENSE)
+[![GitHub](https://img.shields.io/github/stars/cbtc-59/Carpet-CBTC-Addition?color=161616&label=GitHub&logo=github)](https://github.com/cbtc-59/Carpet-CBTC-Addition)
+[![GitHub downloads](https://img.shields.io/github/downloads/cbtc-59/Carpet-CBTC-Addition/total?color=161616&label=GitHub%20downloads&logo=github)](https://github.com/cbtc-59/Carpet-CBTC-Addition/releases)
+
 Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
 内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
 
@@ -23,11 +27,16 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 | --- | --- | --- |
 | 26.1.2 | 支持 | v1.1.0 |
 
+## 下载
+
+- [GitHub Releases](https://github.com/cbtc-59/Carpet-CBTC-Addition/releases)
+
 ## 安装
 
 1. 为 Minecraft 26.1.2 安装 Fabric Loader（>=0.18.4）和 Java 25。
 2. 安装 Carpet 26.1、Carpet Org Addition（>=1.46.0）及其所需的 Fabric API。
-3. 将构建或下载的模组 jar 放入实例的 `mods/` 目录。
+3. 从 [GitHub Releases](https://github.com/cbtc-59/Carpet-CBTC-Addition/releases) 下载模组
+   jar，或使用本地构建产物，放入实例的 `mods/` 目录。
 4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启需要使用的规则。
 
 ## Carpet 规则
@@ -114,8 +123,17 @@ Minecraft/Fabric 构建依赖和 Carpet 编译依赖。
 .\gradlew.bat build
 ```
 
-在 macOS 或 Linux 上使用 `./gradlew build`。构建产物位于 `build/libs/`，当前文件名
-为 `carpet-cbtc-addition-mc26.1.2-v1.1.0.jar`。
+平时构建产物位于 `build/libs/`，当前文件名为
+`carpet-cbtc-addition-mc26.1.2-v1.1.0.jar`。
+
+发版构建需显式传入 `-Prelease` 和构建时间戳：
+
+```powershell
+.\gradlew.bat build -Prelease -PbuildTimestamp=YYMMDDHHmm
+```
+
+发版产物为 `build/libs/carpet-cbtc-addition-mc26.1.2-v1.1.0-YYMMDDHHmm.jar`。
+在 macOS 或 Linux 上将 `.\gradlew.bat` 替换为 `./gradlew`。
 
 `runClient` 使用的第三方测试模组统一从 `run/mods/` 加载，不再引用正式客户端的
 `.minecraft/mods` 目录。`run/` 已被 `.gitignore` 忽略，因此 `run/mods/` 里的 jar 只

@@ -2,8 +2,15 @@ plugins {
     id "net.fabricmc.fabric-loom" version "${loom_version}"
 }
 
+def isReleaseBuild = project.hasProperty("release")
+def buildTimestamp = project.findProperty("buildTimestamp")?.toString()
+
+if (isReleaseBuild && (buildTimestamp == null || !(buildTimestamp ==~ /\d{10}/))) {
+    throw new GradleException("发版构建必须提供 -PbuildTimestamp=YYMMDDHHmm")
+}
+
 group = "io.github.cbtc_59"
-version = "v${project.mod_version}"
+version = isReleaseBuild ? "v${project.mod_version}-${buildTimestamp}" : "v${project.mod_version}"
 
 repositories {
     maven {

@@ -7,6 +7,10 @@
   "authors": [
     "cbtc-59"
   ],
+  "contact": {
+    "sources": "https://github.com/cbtc-59/Carpet-CBTC-Addition",
+    "issues": "https://github.com/cbtc-59/Carpet-CBTC-Addition/issues"
+  },
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
