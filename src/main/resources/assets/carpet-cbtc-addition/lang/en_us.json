@@ -1,0 +1,22 @@
+{
+  "carpet.rule.fakePlayerReloginMapLeakFix.name": "Fake player relogin map leak fix",
+  "carpet.rule.fakePlayerReloginMapLeakFix.desc": "Fixes the memory leak where map data keeps references to old fake player instances after frequent relogins",
+  "carpet.rule.scheduledTickOrderFix.name": "Scheduled tick order reload fix",
+  "carpet.rule.scheduledTickOrderFix.desc": "Saves and restores the global sub-tick order of block and fluid scheduled ticks, placing newly scheduled ticks after restored ones",
+  "carpet.rule.blockEntityTickOrderFix.name": "Block entity tick order reload fix",
+  "carpet.rule.blockEntityTickOrderFix.desc": "Saves and restores the global tick order of hoppers, moving pistons and other ticking block entities",
+  "carpet.rule.minecartItemTickOrderFix.name": "Minecart and item tick order reload fix",
+  "carpet.rule.minecartItemTickOrderFix.desc": "Saves and restores the tick order of minecarts and item entities to preserve interaction order after chunk reloads",
+  "carpet.rule.blockEventQueueFix.name": "Block event queue reload fix",
+  "carpet.rule.blockEventQueueFix.desc": "Saves the block event queue and its order to prevent event reordering on reload and lost piston events on server restart",
+  "carpet.rule.movingPistonProgressFix.name": "Moving piston progress reload fix",
+  "carpet.rule.movingPistonProgressFix.desc": "Saves and restores the current and previous progress of moving pistons so moving blocks do not roll back after reload",
+  "carpet.rule.entityQueryOrderFix.name": "Entity query order reload fix",
+  "carpet.rule.entityQueryOrderFix.desc": "Saves entity query order within each chunk section so hopper minecarts, pistons and entity lookups see the same order after reload",
+  "carpet.rule.chunkTickOrderFix.name": "Chunk tick order reload fix",
+  "carpet.rule.chunkTickOrderFix.desc": "Saves the chunk tick traversal order so random ticks are processed in the same chunk order after reload",
+  "carpet.rule.gameEventListenerOrderFix.name": "Game event listener order reload fix",
+  "carpet.rule.gameEventListenerOrderFix.desc": "Restores game event listener registration order so sculk sensors and shriekers respond in the same order after reload",
+  "carpet.rule.minecartTransientStateFix.name": "Minecart transient state reload fix",
+  "carpet.rule.minecartTransientStateFix.desc": "Saves and restores minecart water contact, rail state and the old minecart behavior's target motion so first-tick movement is not reset after reload"
+}

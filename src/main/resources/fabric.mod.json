@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "carpet-cbtc-addition",
+  "version": "${version}",
+  "name": "Carpet CBTC Addition",
+  "description": "通过 Carpet 规则修复假人地图内存泄漏，并保存区块重载前后的计划刻、方块事件、随机刻、实体和方块实体执行顺序及矿车瞬态状态。",
+  "authors": [
+    "cbtc-59"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.cbtc_59.carpetcbtcadditions.CarpetCbtcAddition"
+    ]
+  },
+  "mixins": [
+    "carpet-cbtc-addition.mixins.json"
+  ],
+  "accessWidener": "carpet-cbtc-addition.accesswidener",
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}",
+    "java": ">=25",
+    "carpet": "*",
+    "carpet-org-addition": ">=1.46.0"
+  }
+}

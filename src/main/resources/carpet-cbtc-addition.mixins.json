@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "io.github.cbtc_59.carpetcbtcadditions.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractMinecartMixin",
+    "ChunkAccessMixin",
+    "ClassInstanceMultiMapMixin",
+    "EntityMixin",
+    "EntitySectionMixin",
+    "EntityTickListMixin",
+    "LevelChunkMixin",
+    "LevelChunkTicksMixin",
+    "LevelMixin",
+    "OldMinecartBehaviorMixin",
+    "PlayerListMixin",
+    "PistonMovingBlockEntityMixin",
+    "SerializableChunkDataMixin",
+    "ServerChunkCacheMixin",
+    "ServerLevelMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

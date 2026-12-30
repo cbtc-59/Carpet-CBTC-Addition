@@ -1,0 +1,22 @@
+{
+  "carpet.rule.fakePlayerReloginMapLeakFix.name": "假人重登地图泄漏修复",
+  "carpet.rule.fakePlayerReloginMapLeakFix.desc": "修复假人高频重登后地图数据持续持有旧假人实例导致的内存泄漏",
+  "carpet.rule.scheduledTickOrderFix.name": "计划刻顺序重载修复",
+  "carpet.rule.scheduledTickOrderFix.desc": "保存并恢复方块与流体计划刻的全局子刻顺序，使重载后的新计划刻排在已恢复任务之后",
+  "carpet.rule.blockEntityTickOrderFix.name": "方块实体 tick 顺序重载修复",
+  "carpet.rule.blockEntityTickOrderFix.desc": "保存并恢复漏斗、移动活塞等方块实体的全局 tick 顺序",
+  "carpet.rule.minecartItemTickOrderFix.name": "矿车与物品 tick 顺序重载修复",
+  "carpet.rule.minecartItemTickOrderFix.desc": "保存并恢复矿车与物品实体的 tick 顺序，避免重载后吸取和交互顺序变化",
+  "carpet.rule.blockEventQueueFix.name": "方块事件队列重载修复",
+  "carpet.rule.blockEventQueueFix.desc": "保存方块事件队列及顺序，避免重载后事件重排和服务器重启后活塞等方块事件丢失",
+  "carpet.rule.movingPistonProgressFix.name": "移动活塞进度重载修复",
+  "carpet.rule.movingPistonProgressFix.desc": "保存并恢复移动活塞的当前进度与上一 tick 进度，避免重载后移动方块回退",
+  "carpet.rule.entityQueryOrderFix.name": "实体查询顺序重载修复",
+  "carpet.rule.entityQueryOrderFix.desc": "保存同一 chunk section 内实体的查询顺序，避免重载后漏斗矿车、活塞等查询实体顺序变化",
+  "carpet.rule.chunkTickOrderFix.name": "区块 tick 顺序重载修复",
+  "carpet.rule.chunkTickOrderFix.desc": "保存区块 tick 遍历顺序，避免重载后随机刻的区块执行顺序变化",
+  "carpet.rule.gameEventListenerOrderFix.name": "游戏事件监听顺序重载修复",
+  "carpet.rule.gameEventListenerOrderFix.desc": "恢复方块实体注册时的游戏事件监听顺序，避免幽匿传感器和尖啸体重载后响应顺序变化",
+  "carpet.rule.minecartTransientStateFix.name": "矿车瞬态状态重载修复",
+  "carpet.rule.minecartTransientStateFix.desc": "保存并恢复矿车的水面接触、轨道标记和旧矿车行为的目标速度，避免重载后首 tick 运动状态重置"
+}

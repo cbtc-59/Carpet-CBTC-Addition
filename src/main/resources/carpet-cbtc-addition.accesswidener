@@ -1,0 +1,6 @@
+accessWidener v2 official
+
+accessible field net/minecraft/world/level/storage/SavedDataStorage cache Ljava/util/Map;
+accessible field net/minecraft/world/level/saveddata/maps/MapItemSavedData carriedBy Ljava/util/List;
+accessible field net/minecraft/world/level/saveddata/maps/MapItemSavedData carriedByPlayers Ljava/util/Map;
+accessible method net/minecraft/server/level/ChunkMap forEachBlockTickingChunk (Ljava/util/function/Consumer;)V

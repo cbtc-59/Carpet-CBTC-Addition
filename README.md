@@ -1,0 +1,144 @@
+# Carpet CBTC Addition
+
+Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
+内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
+
+本扩展只恢复区块重载前后的顺序或状态，不强制按坐标排序，也不改变计划刻的原始延迟。
+除 `fakePlayerReloginMapLeakFix` 默认开启外，其余 9 条规则默认关闭。
+
+## 前置要求
+
+| 名称 | 版本/要求 | 说明 |
+| --- | --- | --- |
+| Minecraft | 26.1.2 | 仅支持 Fabric 26.1.2 |
+| Fabric Loader | >=0.18.4 | |
+| Java | >=25 | |
+| Carpet | 26.1 | 必须，测试版本为 `26.1+v260402` |
+| Carpet Org Addition | >=1.46.0 | 必须 |
+| Fabric API | 兼容 26.1.2 的版本 | 由 Carpet Org Addition 依赖 |
+
+## 版本支持
+
+| 游戏版本 | 状态 | 模组版本 |
+| --- | --- | --- |
+| 26.1.2 | 支持 | v1.1.0 |
+
+## 安装
+
+1. 为 Minecraft 26.1.2 安装 Fabric Loader（>=0.18.4）和 Java 25。
+2. 安装 Carpet 26.1、Carpet Org Addition（>=1.46.0）及其所需的 Fabric API。
+3. 将构建或下载的模组 jar 放入实例的 `mods/` 目录。
+4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启默认关闭的规则。
+
+## Carpet 规则
+
+扩展共注册 10 条 Carpet 规则。除 `fakePlayerReloginMapLeakFix` 默认开启外，其余
+9 条默认关闭。
+
+### 假人重登地图泄漏修复（默认开启）
+
+- `fakePlayerReloginMapLeakFix`（假人重登地图泄漏修复）：在 Carpet
+  `EntityPlayerMPFake` 完成下线后，从所有已缓存的 `MapItemSavedData` 中移除该假人的
+  `carriedByPlayers` 和 `carriedBy` 引用，修复假人高频重登后地图数据持续持有旧假人
+  实例导致的内存泄漏。它不修改地图内容，也不改变假人在线期间的行为。
+
+### 重载顺序与瞬态状态修复（默认关闭）
+
+- `scheduledTickOrderFix`（计划刻顺序重载修复）：保存并恢复方块与流体计划刻的全局
+  `subTickOrder`，维护维度级单调序号，并使重载后的新计划刻排在已恢复任务之后；
+  适配 Lithium。用于刷石机、比较器、中继器和计划刻时钟等依赖同刻顺序的机器。
+- `blockEntityTickOrderFix`（方块实体 tick 顺序重载修复）：保存并恢复漏斗、移动活塞
+  等方块实体的全局 tick 顺序。用于普通漏斗链、矿车装卸器和方块实体顺序机器。
+- `minecartItemTickOrderFix`（矿车与物品 tick 顺序重载修复）：保存并恢复矿车与物品
+  实体的全局 tick 顺序。当前只跟踪 `AbstractMinecart` 及其子类和 `ItemEntity`，避免
+  扩大到全部实体。
+- `blockEventQueueFix`（方块事件队列重载修复）：保存方块事件队列及保存时的顺序。
+  运行中区块卸载后事件本来会保留在内存；服务器重启时队列会直接丢失。开启后可在重启
+  后按保存顺序恢复；运行中非 ticking 区块事件仍沿用原版的延后重排规则。
+- `movingPistonProgressFix`（移动活塞进度重载修复）：修复移动活塞保存的是上一 tick
+  进度而不是当前进度的问题，避免移动方块在区块重载后回退约半格。
+- `entityQueryOrderFix`（实体查询顺序重载修复）：保存同一 chunk section 内实体的查询
+  顺序，用于漏斗矿车、普通漏斗、活塞推动实体等依赖“查询实体列表顺序”的机器；安装
+  Lithium 时同步实体分组缓存。
+- `chunkTickOrderFix`（区块 tick 顺序重载修复）：保存区块进入 ticking 状态后的遍历
+  顺序，避免重载后同一游戏刻内各区块随机刻的先后顺序变化。
+- `gameEventListenerOrderFix`（游戏事件监听顺序重载修复）：恢复方块实体加载时的注册
+  顺序，用于稳定幽匿传感器、校准传感器、幽匿尖啸体等游戏事件监听器的响应顺序。
+- `minecartTransientStateFix`（矿车瞬态状态重载修复）：保存矿车的水面接触缓存、
+  `onRails` 标记和旧矿车行为的 `targetDeltaMovement`，避免区块重载后首 tick 的运动
+  状态被重置。该规则不保存 `NewMinecartBehavior` 的客户端插值缓存。
+
+常用命令：
+
+```text
+/carpet fakePlayerReloginMapLeakFix false
+/carpet fakePlayerReloginMapLeakFix true
+
+/carpet scheduledTickOrderFix true
+/carpet blockEntityTickOrderFix true
+/carpet minecartItemTickOrderFix true
+/carpet blockEventQueueFix true
+/carpet movingPistonProgressFix true
+/carpet entityQueryOrderFix true
+/carpet chunkTickOrderFix true
+/carpet gameEventListenerOrderFix true
+/carpet minecartTransientStateFix true
+```
+
+## 兼容性与测试
+
+- 9 条重载修复规则已在安装 Lithium 0.24.7 与不安装 Lithium 两种环境下分别验证通过。
+- `scheduledTickOrderFix` 和 `entityQueryOrderFix` 包含 Lithium 适配；不安装 Lithium
+  时使用原版顺序逻辑。
+- 测试环境还额外加载了 Carpet TIS Addition、Carpet AMS Addition、Spark 和
+  Minecraft Fabric MCP；这些不是运行前置模组。
+
+## 注意事项与范围
+
+- 这些规则只恢复区块重载前后的执行顺序或瞬态状态，不强制按坐标排序，也不改变计划刻
+  的原始延迟。
+- 开启默认关闭的重载修复后，原本依赖重载后顺序重置或瞬态状态清空的机器，会恢复为与
+  重载前一致的行为；这类机器需要单独验证。
+- 不修复跨区块不同时卸载、不同时加载的问题，该问题仍需额外的区域锚点功能。
+- 矿车瞬态状态只覆盖水面接触、轨道标记和旧矿车行为的目标速度；不保存
+  `NewMinecartBehavior` 的客户端插值缓存，也不覆盖其他实体的攻击冷却、受击无敌帧、
+  上下骑冷却等临时状态。
+- Carpet Org Addition 的 `fakePlayerSpawnMemoryLeakFix` 仍需按原配置开启，以继续处理
+  Fabric API 网络会话泄漏。
+
+## 构建
+
+项目自带 Gradle Wrapper 9.2.1，Carpet 编译依赖固定为 Modrinth Maven 上的
+`26.1+v260402`（版本 ID：`ygtmLbO3`）。首次构建需要联网下载 Gradle、
+Minecraft/Fabric 构建依赖和 Carpet 编译依赖。
+
+```powershell
+.\gradlew.bat build
+```
+
+在 macOS 或 Linux 上使用 `./gradlew build`。构建产物位于 `build/libs/`，当前文件名
+为 `carpet-cbtc-addition-mc26.1.2-v1.1.0.jar`。
+
+`runClient` 使用的第三方测试模组统一从 `run/mods/` 加载，不再引用正式客户端的
+`.minecraft/mods` 目录。`run/` 已被 `.gitignore` 忽略，因此 `run/mods/` 里的 jar 只
+保存在本机，不会提交到仓库。不要把自己的 `carpet-cbtc-addition` jar 放进该目录；
+本项目仍由 Loom 从源码编译加载。
+
+当前 `run/mods/` 包含以下 9 个测试依赖，可按需替换为兼容版本：
+
+```text
+run/mods/
+├── fabric-api-0.155.3+26.1.2.jar
+├── fabric-carpet-26.1+v260402.jar
+├── carpet-org-addition-mc26.1.x-v1.46.0-2610301237.jar
+├── carpet-tis-addition-v1.83.3-mc26.1.2.jar
+├── carpet-ams-addition-v26.4-beta.4-mc26.1.2.jar
+├── lithium-fabric-0.24.7+mc26.1.2.jar
+├── mixinextras-fabric-0.5.5.jar
+├── spark-1.10.187-fabric.jar
+└── minecraft-fabric-mcp-1.2.0+26.1.2.jar
+```
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。

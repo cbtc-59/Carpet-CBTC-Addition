@@ -1,0 +1,81 @@
+plugins {
+    id "net.fabricmc.fabric-loom" version "${loom_version}"
+}
+
+group = "io.github.cbtc_59"
+version = "v${project.mod_version}"
+
+repositories {
+    maven {
+        name = "Fabric"
+        url = "https://maven.fabricmc.net/"
+    }
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Carpet 26.1+v260402（Modrinth 版本 ID：ygtmLbO3），运行时由用户安装 Carpet。
+    compileOnly "maven.modrinth:carpet:ygtmLbO3"
+
+    runtimeOnly "net.fabricmc:fabric-loader:${project.test_loader_version}"
+    runtimeOnly("net.fabricmc:sponge-mixin:0.17.5+mixin.0.8.7") {
+        transitive = false
+    }
+}
+
+processResources {
+    inputs.property "version", project.mod_version
+    inputs.property "minecraft_version", project.minecraft_version
+    inputs.property "loader_version", project.loader_version
+    filteringCharset "UTF-8"
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.mod_version,
+                "minecraft_version": project.minecraft_version,
+                "loader_version": project.loader_version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.release = 25
+}
+
+java {
+    def targetJavaVersion = JavaVersion.toVersion(25)
+    if (JavaVersion.current() < targetJavaVersion) {
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/carpet-cbtc-addition.accesswidener")
+
+    runs {
+        client {
+            def quickPlayWorld = project.findProperty("quickPlayWorld")
+            if (quickPlayWorld != null) {
+                programArgs "--quickPlaySingleplayer", quickPlayWorld.toString()
+            }
+        }
+
+        server {
+            server()
+            runDir "run"
+            vmArgs "-Xms2G", "-Xmx2G"
+        }
+    }
+}
+
+jar {
+    from("LICENSE")
+    archiveBaseName = "${archives_base_name}-mc${minecraft_version}"
+}
