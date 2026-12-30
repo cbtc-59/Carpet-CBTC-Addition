@@ -13,7 +13,7 @@ public final class CarpetCbtcAdditionSettings {
     }
 
     @Rule(categories = RuleCategory.BUGFIX)
-    public static boolean fakePlayerReloginMapLeakFix = true;
+    public static boolean fakePlayerReloginMapLeakFix = false;
 
     @Rule(categories = RuleCategory.BUGFIX)
     public static boolean scheduledTickOrderFix = false;

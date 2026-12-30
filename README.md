@@ -3,8 +3,8 @@
 Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
 内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
 
-本扩展只恢复区块重载前后的顺序或状态，不强制按坐标排序，也不改变计划刻的原始延迟。
-除 `fakePlayerReloginMapLeakFix` 默认开启外，其余 9 条规则默认关闭。
+本扩展的 10 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则只恢复
+区块重载前后的顺序或状态，不强制按坐标排序，也不改变计划刻的原始延迟。
 
 ## 前置要求
 
@@ -28,14 +28,14 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 1. 为 Minecraft 26.1.2 安装 Fabric Loader（>=0.18.4）和 Java 25。
 2. 安装 Carpet 26.1、Carpet Org Addition（>=1.46.0）及其所需的 Fabric API。
 3. 将构建或下载的模组 jar 放入实例的 `mods/` 目录。
-4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启默认关闭的规则。
+4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启需要使用的规则。
 
 ## Carpet 规则
 
-扩展共注册 10 条 Carpet 规则。除 `fakePlayerReloginMapLeakFix` 默认开启外，其余
-9 条默认关闭。
+扩展共注册 10 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
+`/carpet <规则名> <true|false>` 开关。
 
-### 假人重登地图泄漏修复（默认开启）
+### 假人重登地图泄漏修复（默认关闭）
 
 - `fakePlayerReloginMapLeakFix`（假人重登地图泄漏修复）：在 Carpet
   `EntityPlayerMPFake` 完成下线后，从所有已缓存的 `MapItemSavedData` 中移除该假人的
@@ -68,12 +68,10 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
   `onRails` 标记和旧矿车行为的 `targetDeltaMovement`，避免区块重载后首 tick 的运动
   状态被重置。该规则不保存 `NewMinecartBehavior` 的客户端插值缓存。
 
-常用命令：
+开启规则示例：
 
 ```text
-/carpet fakePlayerReloginMapLeakFix false
 /carpet fakePlayerReloginMapLeakFix true
-
 /carpet scheduledTickOrderFix true
 /carpet blockEntityTickOrderFix true
 /carpet minecartItemTickOrderFix true
@@ -95,10 +93,10 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ## 注意事项与范围
 
-- 这些规则只恢复区块重载前后的执行顺序或瞬态状态，不强制按坐标排序，也不改变计划刻
-  的原始延迟。
-- 开启默认关闭的重载修复后，原本依赖重载后顺序重置或瞬态状态清空的机器，会恢复为与
-  重载前一致的行为；这类机器需要单独验证。
+- 重载修复规则只恢复区块重载前后的执行顺序或瞬态状态，不强制按坐标排序，也不改变
+  计划刻的原始延迟。
+- 开启重载修复规则后，原本依赖重载后顺序重置或瞬态状态清空的机器，会恢复为与重载
+  前一致的行为；这类机器需要单独验证。
 - 不修复跨区块不同时卸载、不同时加载的问题，该问题仍需额外的区域锚点功能。
 - 矿车瞬态状态只覆盖水面接触、轨道标记和旧矿车行为的目标速度；不保存
   `NewMinecartBehavior` 的客户端插值缓存，也不覆盖其他实体的攻击冷却、受击无敌帧、
