@@ -1,4 +1,5 @@
 {
+  "carpet.category.CBTC": "CBTC",
   "carpet.rule.fakePlayerReloginMapLeakFix.name": "假人重登地图泄漏修复",
   "carpet.rule.fakePlayerReloginMapLeakFix.desc": "修复假人高频重登后地图数据持续持有旧假人实例导致的内存泄漏",
   "carpet.rule.chunkReloadFixes.name": "区块重载修复总控",

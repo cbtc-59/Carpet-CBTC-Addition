@@ -1,4 +1,5 @@
 {
+  "carpet.category.CBTC": "CBTC",
   "carpet.rule.fakePlayerReloginMapLeakFix.name": "Fake player relogin map leak fix",
   "carpet.rule.fakePlayerReloginMapLeakFix.desc": "Fixes the memory leak where map data keeps references to old fake player instances after frequent relogins",
   "carpet.rule.chunkReloadFixes.name": "Chunk reload fixes master control",

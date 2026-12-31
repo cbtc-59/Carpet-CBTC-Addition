@@ -41,6 +41,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 扩展共注册 11 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
 `/carpet <规则名> <true|false>` 开关。
+全部规则同时归入 `CBTC` 分类，可在 `/carpet` 的分类列表中快速筛选。
 
 ### 假人重登地图泄漏修复（默认关闭）
 
