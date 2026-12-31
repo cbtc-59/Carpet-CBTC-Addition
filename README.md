@@ -7,7 +7,7 @@
 Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
 内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
 
-本扩展的 10 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则只恢复
+本扩展的 11 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则只恢复
 区块重载前后的顺序或状态，不强制按坐标排序，也不改变计划刻的原始延迟。
 
 ## 前置要求
@@ -39,7 +39,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ## Carpet 规则
 
-扩展共注册 10 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
+扩展共注册 11 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
 `/carpet <规则名> <true|false>` 开关。
 
 ### 假人重登地图泄漏修复（默认关闭）
@@ -48,6 +48,13 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
   `EntityPlayerMPFake` 完成下线后，从所有已缓存的 `MapItemSavedData` 中移除该假人的
   `carriedByPlayers` 和 `carriedBy` 引用，修复假人高频重登后地图数据持续持有旧假人
   实例导致的内存泄漏。它不修改地图内容，也不改变假人在线期间的行为。
+
+### 区块重载修复总控（默认关闭）
+
+- `chunkReloadFixes`（区块重载修复总控）：从关闭切换到开启时，打开下方全部 9 条
+  重载修复规则；从开启切换到关闭时，关闭全部 9 条。单独开关下方规则不会反向改变
+  总控。启动加载 `carpet.conf` 时，总控只加载自身的值，不会改动下方 9 条规则；总控
+  联动只在服务器运行中发生实际开关切换时触发。
 
 ### 重载顺序与瞬态状态修复（默认关闭）
 
@@ -79,6 +86,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ```text
 /carpet fakePlayerReloginMapLeakFix true
+/carpet chunkReloadFixes true
 /carpet scheduledTickOrderFix true
 /carpet blockEntityTickOrderFix true
 /carpet minecartItemTickOrderFix true

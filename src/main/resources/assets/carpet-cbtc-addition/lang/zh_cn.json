@@ -1,6 +1,8 @@
 {
   "carpet.rule.fakePlayerReloginMapLeakFix.name": "假人重登地图泄漏修复",
   "carpet.rule.fakePlayerReloginMapLeakFix.desc": "修复假人高频重登后地图数据持续持有旧假人实例导致的内存泄漏",
+  "carpet.rule.chunkReloadFixes.name": "区块重载修复总控",
+  "carpet.rule.chunkReloadFixes.desc": "从关闭切换到开启时打开全部 9 条重载修复规则，从开启切换到关闭时关闭全部 9 条；单独开关这些规则不会反向改变总控",
   "carpet.rule.scheduledTickOrderFix.name": "计划刻顺序重载修复",
   "carpet.rule.scheduledTickOrderFix.desc": "保存并恢复方块与流体计划刻的全局子刻顺序，使重载后的新计划刻排在已恢复任务之后",
   "carpet.rule.blockEntityTickOrderFix.name": "方块实体 tick 顺序重载修复",

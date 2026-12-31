@@ -9,6 +9,7 @@ import carpet.CarpetExtension;
 import carpet.CarpetServer;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import net.minecraft.server.MinecraftServer;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,6 +33,17 @@ public final class CarpetCbtcAdditionExtension implements CarpetExtension {
     @Override
     public void onGameStarted() {
         CarpetServer.settingsManager.parseSettingsClass(CarpetCbtcAdditionSettings.class);
+        ChunkReloadFixesController.onGameStarted();
+    }
+
+    @Override
+    public void onServerLoaded(MinecraftServer server) {
+        ChunkReloadFixesController.onServerLoaded(CarpetServer.settingsManager);
+    }
+
+    @Override
+    public void onServerClosed(MinecraftServer server) {
+        ChunkReloadFixesController.onServerClosed();
     }
 
     @Override
