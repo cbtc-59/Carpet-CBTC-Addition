@@ -1,5 +1,9 @@
 ## 新内容
 
-- 首个版本，支持 Minecraft 26.1.2 / Fabric。
-- 提供 10 条默认关闭的 Carpet 规则，涵盖假人重登地图内存泄漏修复、区块重载后的执行顺序恢复和矿车瞬态状态恢复。
-- 兼容 Lithium 0.24.7，9 条重载修复规则已在有/无 Lithium 环境下分别验证。
+- 添加 `chunkReloadFixes` 区块重载修复总控规则；总控切换时联动后 10 条重载修复规则，加载 `carpet.conf` 时不触发联动，子规则可独立开关。
+- 添加 `scheduledTickTimelineFix` 计划刻时间轴重载修复；保存方块与流体计划刻的绝对到期游戏刻，避免卸载期间倒计时冻结造成跨 tick 相位错位。
+
+## 更改
+
+- 移除 Carpet Org Addition 强制前置，不再要求安装其所需的 Fabric API。
+- 全部规则新增 `CBTC` 分类，可在 `/carpet` 中按 `CBTC` 快速筛选。

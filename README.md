@@ -23,7 +23,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 | 游戏版本 | 状态 | 模组版本 |
 | --- | --- | --- |
-| 26.1.2 | 支持 | v1.1.0 |
+| 26.1.2 | 支持 | v1.2.0 |
 
 ## 下载
 
@@ -136,7 +136,7 @@ Minecraft/Fabric 构建依赖和 Carpet 编译依赖。
 ```
 
 平时构建产物位于 `build/libs/`，当前文件名为
-`carpet-cbtc-addition-mc26.1.2-v1.1.0.jar`。
+`carpet-cbtc-addition-mc26.1.2-v1.2.0.jar`。
 
 发版构建需显式传入 `-Prelease` 和构建时间戳：
 
@@ -144,7 +144,7 @@ Minecraft/Fabric 构建依赖和 Carpet 编译依赖。
 .\gradlew.bat build -Prelease -PbuildTimestamp=YYMMDDHHmm
 ```
 
-发版产物为 `build/libs/carpet-cbtc-addition-mc26.1.2-v1.1.0-YYMMDDHHmm.jar`。
+发版产物为 `build/libs/carpet-cbtc-addition-mc26.1.2-v1.2.0-YYMMDDHHmm.jar`。
 在 macOS 或 Linux 上将 `.\gradlew.bat` 替换为 `./gradlew`。
 
 `runClient` 使用的第三方测试模组统一从 `run/mods/` 加载，不再引用正式客户端的
