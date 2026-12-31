@@ -18,8 +18,6 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 | Fabric Loader | >=0.18.4 | |
 | Java | >=25 | |
 | Carpet | 26.1 | 必须，测试版本为 `26.1+v260402` |
-| Carpet Org Addition | >=1.46.0 | 必须 |
-| Fabric API | 兼容 26.1.2 的版本 | 由 Carpet Org Addition 依赖 |
 
 ## 版本支持
 
@@ -34,7 +32,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 ## 安装
 
 1. 为 Minecraft 26.1.2 安装 Fabric Loader（>=0.18.4）和 Java 25。
-2. 安装 Carpet 26.1、Carpet Org Addition（>=1.46.0）及其所需的 Fabric API。
+2. 安装 Carpet 26.1。
 3. 从 [GitHub Releases](https://github.com/cbtc-59/Carpet-CBTC-Addition/releases) 下载模组
    jar，或使用本地构建产物，放入实例的 `mods/` 目录。
 4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启需要使用的规则。
@@ -97,8 +95,8 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 - 9 条重载修复规则已在安装 Lithium 0.24.7 与不安装 Lithium 两种环境下分别验证通过。
 - `scheduledTickOrderFix` 和 `entityQueryOrderFix` 包含 Lithium 适配；不安装 Lithium
   时使用原版顺序逻辑。
-- 测试环境还额外加载了 Carpet TIS Addition、Carpet AMS Addition、Spark 和
-  Minecraft Fabric MCP；这些不是运行前置模组。
+- 测试环境还额外加载了 Carpet Org Addition、Carpet TIS Addition、Carpet AMS
+  Addition、Spark 和 Minecraft Fabric MCP；这些不是运行前置模组。
 
 ## 注意事项与范围
 
@@ -110,8 +108,8 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 - 矿车瞬态状态只覆盖水面接触、轨道标记和旧矿车行为的目标速度；不保存
   `NewMinecartBehavior` 的客户端插值缓存，也不覆盖其他实体的攻击冷却、受击无敌帧、
   上下骑冷却等临时状态。
-- Carpet Org Addition 的 `fakePlayerSpawnMemoryLeakFix` 仍需按原配置开启，以继续处理
-  Fabric API 网络会话泄漏。
+- 本模组不依赖 Carpet Org Addition；如另行安装并需要处理 Fabric API 网络会话泄漏，
+  可开启其 `fakePlayerSpawnMemoryLeakFix`。
 
 ## 构建
 
@@ -140,7 +138,8 @@ Minecraft/Fabric 构建依赖和 Carpet 编译依赖。
 保存在本机，不会提交到仓库。不要把自己的 `carpet-cbtc-addition` jar 放进该目录；
 本项目仍由 Loom 从源码编译加载。
 
-当前 `run/mods/` 包含以下 9 个测试依赖，可按需替换为兼容版本：
+当前 `run/mods/` 包含以下 9 个测试模组（Carpet Org Addition 仅用于兼容性测试，
+不是运行前置），可按需替换为兼容版本：
 
 ```text
 run/mods/
