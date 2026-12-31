@@ -10,7 +10,9 @@ package io.github.cbtc_59.carpetcbtcadditions.order;
  */
 public record ChunkOrderData(
         long[] blockTickOrders,
+        long[] blockTickDeadlines,
         long[] fluidTickOrders,
+        long[] fluidTickDeadlines,
         long[] blockEntityPositions,
         long[] blockEntityOrders,
         long chunkTickOrder

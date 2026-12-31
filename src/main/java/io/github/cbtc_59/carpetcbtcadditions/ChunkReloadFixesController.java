@@ -20,6 +20,7 @@ public final class ChunkReloadFixesController {
     private static final String MASTER_RULE_NAME = "chunkReloadFixes";
     private static final List<String> CHILD_RULE_NAMES = List.of(
             "scheduledTickOrderFix",
+            "scheduledTickTimelineFix",
             "blockEntityTickOrderFix",
             "minecartItemTickOrderFix",
             "blockEventQueueFix",

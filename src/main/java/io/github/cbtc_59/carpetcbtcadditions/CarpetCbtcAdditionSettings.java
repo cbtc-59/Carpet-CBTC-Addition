@@ -24,6 +24,9 @@ public final class CarpetCbtcAdditionSettings {
     public static boolean scheduledTickOrderFix = false;
 
     @Rule(categories = {RuleCategory.BUGFIX, CBTC})
+    public static boolean scheduledTickTimelineFix = false;
+
+    @Rule(categories = {RuleCategory.BUGFIX, CBTC})
     public static boolean blockEntityTickOrderFix = false;
 
     @Rule(categories = {RuleCategory.BUGFIX, CBTC})

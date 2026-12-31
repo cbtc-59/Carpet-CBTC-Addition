@@ -7,8 +7,8 @@
 Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
 内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
 
-本扩展的 11 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则只恢复
-区块重载前后的顺序或状态，不强制按坐标排序，也不改变计划刻的原始延迟。
+本扩展的 12 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则恢复
+区块重载前后的顺序、到期时刻或状态，不强制按坐标排序。
 
 ## 前置要求
 
@@ -39,7 +39,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ## Carpet 规则
 
-扩展共注册 11 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
+扩展共注册 12 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
 `/carpet <规则名> <true|false>` 开关。
 全部规则同时归入 `CBTC` 分类，可在 `/carpet` 的分类列表中快速筛选。
 
@@ -52,9 +52,9 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ### 区块重载修复总控（默认关闭）
 
-- `chunkReloadFixes`（区块重载修复总控）：从关闭切换到开启时，打开下方全部 9 条
-  重载修复规则；从开启切换到关闭时，关闭全部 9 条。单独开关下方规则不会反向改变
-  总控。启动加载 `carpet.conf` 时，总控只加载自身的值，不会改动下方 9 条规则；总控
+- `chunkReloadFixes`（区块重载修复总控）：从关闭切换到开启时，打开下方全部 10 条
+  重载修复规则；从开启切换到关闭时，关闭全部 10 条。单独开关下方规则不会反向改变
+  总控。启动加载 `carpet.conf` 时，总控只加载自身的值，不会改动下方 10 条规则；总控
   联动只在服务器运行中发生实际开关切换时触发。
 
 ### 重载顺序与瞬态状态修复（默认关闭）
@@ -62,6 +62,9 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 - `scheduledTickOrderFix`（计划刻顺序重载修复）：保存并恢复方块与流体计划刻的全局
   `subTickOrder`，维护维度级单调序号，并使重载后的新计划刻排在已恢复任务之后；
   适配 Lithium。用于刷石机、比较器、中继器和计划刻时钟等依赖同刻顺序的机器。
+- `scheduledTickTimelineFix`（计划刻时间轴重载修复）：保存方块与流体计划刻的绝对
+  到期游戏刻，区块卸载期间倒计时仍按真实游戏时间推进；重载后按原到期时刻恢复，
+  避免因卸载冻结倒计时造成跨 tick 相位错位。
 - `blockEntityTickOrderFix`（方块实体 tick 顺序重载修复）：保存并恢复漏斗、移动活塞
   等方块实体的全局 tick 顺序。用于普通漏斗链、矿车装卸器和方块实体顺序机器。
 - `minecartItemTickOrderFix`（矿车与物品 tick 顺序重载修复）：保存并恢复矿车与物品
@@ -89,6 +92,7 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 /carpet fakePlayerReloginMapLeakFix true
 /carpet chunkReloadFixes true
 /carpet scheduledTickOrderFix true
+/carpet scheduledTickTimelineFix true
 /carpet blockEntityTickOrderFix true
 /carpet minecartItemTickOrderFix true
 /carpet blockEventQueueFix true
@@ -101,7 +105,8 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ## 兼容性与测试
 
-- 9 条重载修复规则已在安装 Lithium 0.24.7 与不安装 Lithium 两种环境下分别验证通过。
+- 原有 9 条重载修复规则已在安装 Lithium 0.24.7 与不安装 Lithium 两种环境下分别验证通过。
+- 新增的 `scheduledTickTimelineFix` 已完成编译、服务端加载和 NBT 写入验证，并在小刷石机场景实测通过；更复杂的机器场景仍需单独验证。
 - `scheduledTickOrderFix` 和 `entityQueryOrderFix` 包含 Lithium 适配；不安装 Lithium
   时使用原版顺序逻辑。
 - 测试环境还额外加载了 Carpet Org Addition、Carpet TIS Addition、Carpet AMS
@@ -109,8 +114,8 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 
 ## 注意事项与范围
 
-- 重载修复规则只恢复区块重载前后的执行顺序或瞬态状态，不强制按坐标排序，也不改变
-  计划刻的原始延迟。
+- 重载修复规则恢复区块重载前后的执行顺序、到期时刻或瞬态状态，不强制按坐标排序；
+  其中 `scheduledTickTimelineFix` 会按真实游戏时间保留已入队计划刻的绝对到期时刻。
 - 开启重载修复规则后，原本依赖重载后顺序重置或瞬态状态清空的机器，会恢复为与重载
   前一致的行为；这类机器需要单独验证。
 - 不修复跨区块不同时卸载、不同时加载的问题，该问题仍需额外的区域锚点功能。

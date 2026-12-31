@@ -38,10 +38,16 @@ public abstract class LevelChunkTicksMixin<T> implements ScheduledTickContainerO
     private long[] cbtc$savedOrders;
 
     @Unique
+    private long[] cbtc$savedDeadlines;
+
+    @Unique
     private int cbtc$unpackIndex;
 
     @Unique
     private Map<TickOrderKey, Long> cbtc$restoredPendingOrders = Collections.emptyMap();
+
+    @Unique
+    private Map<TickOrderKey, Long> cbtc$restoredPendingDeadlines = Collections.emptyMap();
 
     @Override
     public void cbtc$setServerLevel(final ServerLevel serverLevel) {
@@ -69,8 +75,33 @@ public abstract class LevelChunkTicksMixin<T> implements ScheduledTickContainerO
     }
 
     @Override
+    public void cbtc$setSavedDeadlines(final long[] savedDeadlines) {
+        this.cbtc$savedDeadlines = savedDeadlines;
+        if (savedDeadlines == null || this.pendingTicks == null) {
+            this.cbtc$restoredPendingDeadlines = Collections.emptyMap();
+            return;
+        }
+        final Map<TickOrderKey, Long> restoredDeadlines = new HashMap<>();
+        final int count = Math.min(savedDeadlines.length, this.pendingTicks.size());
+        for (int index = 0; index < count; index++) {
+            final long deadline = savedDeadlines[index];
+            if (deadline == ScheduledTickContainerOrderAccess.NO_DEADLINE) {
+                continue;
+            }
+            final SavedTick<T> savedTick = this.pendingTicks.get(index);
+            restoredDeadlines.put(new TickOrderKey(savedTick.type(), savedTick.pos().asLong()), deadline);
+        }
+        this.cbtc$restoredPendingDeadlines = restoredDeadlines;
+    }
+
+    @Override
     public Map<TickOrderKey, Long> cbtc$getRestoredPendingOrders() {
         return this.cbtc$restoredPendingOrders;
+    }
+
+    @Override
+    public Map<TickOrderKey, Long> cbtc$getRestoredPendingDeadlines() {
+        return this.cbtc$restoredPendingDeadlines;
     }
 
     @Inject(method = "unpack", at = @At("HEAD"))
@@ -91,20 +122,36 @@ public abstract class LevelChunkTicksMixin<T> implements ScheduledTickContainerO
             final long originalOrder
     ) {
         final int index = this.cbtc$unpackIndex++;
-        if (!CarpetCbtcAdditionSettings.scheduledTickOrderFix) {
+        final boolean orderFixEnabled = CarpetCbtcAdditionSettings.scheduledTickOrderFix;
+        final boolean hasSavedDeadline = CarpetCbtcAdditionSettings.scheduledTickTimelineFix
+                && this.cbtc$savedDeadlines != null
+                && index < this.cbtc$savedDeadlines.length
+                && this.cbtc$savedDeadlines[index] != ScheduledTickContainerOrderAccess.NO_DEADLINE;
+        if (!orderFixEnabled && !hasSavedDeadline) {
             return savedTick.unpack(gameTime, originalOrder);
         }
 
         long order = originalOrder;
-        if (this.cbtc$savedOrders != null
-                && index < this.cbtc$savedOrders.length
-                && this.cbtc$savedOrders[index] >= 0L) {
-            order = this.cbtc$savedOrders[index];
-            if (this.cbtc$serverLevel != null) {
-                ReloadOrderManager.get(this.cbtc$serverLevel).observeScheduledTickOrder(order);
+        if (orderFixEnabled) {
+            if (this.cbtc$savedOrders != null
+                    && index < this.cbtc$savedOrders.length
+                    && this.cbtc$savedOrders[index] >= 0L) {
+                order = this.cbtc$savedOrders[index];
+                if (this.cbtc$serverLevel != null) {
+                    ReloadOrderManager.get(this.cbtc$serverLevel).observeScheduledTickOrder(order);
+                }
+            } else if (this.cbtc$serverLevel != null) {
+                order = this.cbtc$serverLevel.nextSubTickCount();
             }
-        } else if (this.cbtc$serverLevel != null) {
-            order = this.cbtc$serverLevel.nextSubTickCount();
+        }
+        if (hasSavedDeadline) {
+            return new ScheduledTick<>(
+                    savedTick.type(),
+                    savedTick.pos(),
+                    this.cbtc$savedDeadlines[index],
+                    savedTick.priority(),
+                    order
+            );
         }
         return savedTick.unpack(gameTime, order);
     }
@@ -112,6 +159,8 @@ public abstract class LevelChunkTicksMixin<T> implements ScheduledTickContainerO
     @Inject(method = "unpack", at = @At("RETURN"))
     private void cbtc$finishUnpack(final long gameTime, final CallbackInfo callbackInfo) {
         this.cbtc$savedOrders = null;
+        this.cbtc$savedDeadlines = null;
         this.cbtc$restoredPendingOrders = Collections.emptyMap();
+        this.cbtc$restoredPendingDeadlines = Collections.emptyMap();
     }
 }

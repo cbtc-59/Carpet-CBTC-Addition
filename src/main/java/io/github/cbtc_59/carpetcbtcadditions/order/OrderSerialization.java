@@ -30,7 +30,9 @@ import java.util.Optional;
 public final class OrderSerialization {
     private static final String EXTRA_TAG = "cbtc_addition_orders";
     private static final String BLOCK_TICK_ORDERS_TAG = "block_tick_orders";
+    private static final String BLOCK_TICK_DEADLINES_TAG = "block_tick_deadlines";
     private static final String FLUID_TICK_ORDERS_TAG = "fluid_tick_orders";
+    private static final String FLUID_TICK_DEADLINES_TAG = "fluid_tick_deadlines";
     private static final String BLOCK_ENTITY_POSITIONS_TAG = "block_entity_positions";
     private static final String BLOCK_ENTITY_ORDERS_TAG = "block_entity_orders";
     private static final String CHUNK_TICK_ORDER_TAG = "chunk_tick_order";
@@ -44,7 +46,11 @@ public final class OrderSerialization {
     ) {
         final CompoundTag extraTag = chunkTag.getCompoundOrEmpty(EXTRA_TAG);
         final Optional<long[]> blockTicksOptional = extraTag.getLongArray(BLOCK_TICK_ORDERS_TAG);
+        final Optional<long[]> blockTickDeadlinesOptional =
+                extraTag.getLongArray(BLOCK_TICK_DEADLINES_TAG);
         final Optional<long[]> fluidTicksOptional = extraTag.getLongArray(FLUID_TICK_ORDERS_TAG);
+        final Optional<long[]> fluidTickDeadlinesOptional =
+                extraTag.getLongArray(FLUID_TICK_DEADLINES_TAG);
         final Optional<long[]> blockEntityPositionsOptional =
                 extraTag.getLongArray(BLOCK_ENTITY_POSITIONS_TAG);
         final Optional<long[]> blockEntityOrdersOptional =
@@ -59,6 +65,12 @@ public final class OrderSerialization {
         long[] fluidTickOrders = CarpetCbtcAdditionSettings.scheduledTickOrderFix
                 ? fluidTicksOptional.orElse(null)
                 : null;
+        long[] blockTickDeadlines = CarpetCbtcAdditionSettings.scheduledTickTimelineFix
+                ? blockTickDeadlinesOptional.orElse(null)
+                : null;
+        long[] fluidTickDeadlines = CarpetCbtcAdditionSettings.scheduledTickTimelineFix
+                ? fluidTickDeadlinesOptional.orElse(null)
+                : null;
         long[] blockEntityPositions = blockEntityPositionsOptional.orElse(null);
         long[] blockEntityOrders = blockEntityOrdersOptional.orElse(null);
 
@@ -70,6 +82,14 @@ public final class OrderSerialization {
                 && fluidTickOrders.length != chunkData.packedTicks().fluids().size()) {
             fluidTickOrders = null;
         }
+        if (blockTickDeadlines != null
+                && blockTickDeadlines.length != chunkData.packedTicks().blocks().size()) {
+            blockTickDeadlines = null;
+        }
+        if (fluidTickDeadlines != null
+                && fluidTickDeadlines.length != chunkData.packedTicks().fluids().size()) {
+            fluidTickDeadlines = null;
+        }
         if (blockEntityPositions == null
                 || blockEntityOrders == null
                 || blockEntityPositions.length != blockEntityOrders.length
@@ -78,14 +98,18 @@ public final class OrderSerialization {
             blockEntityOrders = null;
         }
         if (blockTickOrders == null
+                && blockTickDeadlines == null
                 && fluidTickOrders == null
+                && fluidTickDeadlines == null
                 && blockEntityPositions == null
                 && chunkTickOrder < 0L) {
             return null;
         }
         return new ChunkOrderData(
                 blockTickOrders,
+                blockTickDeadlines,
                 fluidTickOrders,
+                fluidTickDeadlines,
                 blockEntityPositions,
                 blockEntityOrders,
                 chunkTickOrder
@@ -100,8 +124,14 @@ public final class OrderSerialization {
         if (orderData.blockTickOrders() != null) {
             extraTag.putLongArray(BLOCK_TICK_ORDERS_TAG, orderData.blockTickOrders());
         }
+        if (orderData.blockTickDeadlines() != null) {
+            extraTag.putLongArray(BLOCK_TICK_DEADLINES_TAG, orderData.blockTickDeadlines());
+        }
         if (orderData.fluidTickOrders() != null) {
             extraTag.putLongArray(FLUID_TICK_ORDERS_TAG, orderData.fluidTickOrders());
+        }
+        if (orderData.fluidTickDeadlines() != null) {
+            extraTag.putLongArray(FLUID_TICK_DEADLINES_TAG, orderData.fluidTickDeadlines());
         }
         if (orderData.hasBlockEntityOrders()) {
             extraTag.putLongArray(BLOCK_ENTITY_POSITIONS_TAG, orderData.blockEntityPositions());
@@ -124,7 +154,9 @@ public final class OrderSerialization {
         final LevelChunk levelChunk = unwrapLevelChunk(chunk);
 
         long[] blockTickOrders = null;
+        long[] blockTickDeadlines = null;
         long[] fluidTickOrders = null;
+        long[] fluidTickDeadlines = null;
         if (CarpetCbtcAdditionSettings.scheduledTickOrderFix) {
             if (levelChunk != null) {
                 blockTickOrders = collectTickOrders(
@@ -142,6 +174,29 @@ public final class OrderSerialization {
                 );
                 fluidTickOrders = validArrayOrNull(
                         previous.fluidTickOrders(),
+                        chunkData.packedTicks().fluids().size()
+                );
+            }
+        }
+        if (CarpetCbtcAdditionSettings.scheduledTickTimelineFix) {
+            if (levelChunk != null) {
+                blockTickDeadlines = collectTickDeadlines(
+                        castBlockTicks(levelChunk.getBlockTicks()),
+                        chunkData.packedTicks().blocks(),
+                        chunkData.lastUpdateTime()
+                );
+                fluidTickDeadlines = collectTickDeadlines(
+                        castFluidTicks(levelChunk.getFluidTicks()),
+                        chunkData.packedTicks().fluids(),
+                        chunkData.lastUpdateTime()
+                );
+            } else if (previous != null) {
+                blockTickDeadlines = validArrayOrNull(
+                        previous.blockTickDeadlines(),
+                        chunkData.packedTicks().blocks().size()
+                );
+                fluidTickDeadlines = validArrayOrNull(
+                        previous.fluidTickDeadlines(),
                         chunkData.packedTicks().fluids().size()
                 );
             }
@@ -201,14 +256,18 @@ public final class OrderSerialization {
         }
 
         if (blockTickOrders == null
+                && blockTickDeadlines == null
                 && fluidTickOrders == null
+                && fluidTickDeadlines == null
                 && blockEntityPositions == null
                 && chunkTickOrder < 0L) {
             return null;
         }
         return new ChunkOrderData(
                 blockTickOrders,
+                blockTickDeadlines,
                 fluidTickOrders,
+                fluidTickDeadlines,
                 blockEntityPositions,
                 blockEntityOrders,
                 chunkTickOrder
@@ -242,9 +301,17 @@ public final class OrderSerialization {
             ((ScheduledTickContainerOrderAccess) levelChunk.getBlockTicks())
                     .cbtc$setSavedOrders(orderData.blockTickOrders());
         }
+        if (orderData.blockTickDeadlines() != null) {
+            ((ScheduledTickContainerOrderAccess) levelChunk.getBlockTicks())
+                    .cbtc$setSavedDeadlines(orderData.blockTickDeadlines());
+        }
         if (orderData.fluidTickOrders() != null) {
             ((ScheduledTickContainerOrderAccess) levelChunk.getFluidTicks())
                     .cbtc$setSavedOrders(orderData.fluidTickOrders());
+        }
+        if (orderData.fluidTickDeadlines() != null) {
+            ((ScheduledTickContainerOrderAccess) levelChunk.getFluidTicks())
+                    .cbtc$setSavedDeadlines(orderData.fluidTickDeadlines());
         }
         if (orderData.chunkTickOrder() >= 0L
                 && levelChunk.getLevel() instanceof ServerLevel serverLevel) {
@@ -278,6 +345,37 @@ public final class OrderSerialization {
             result[index] = order != null && order >= 0L
                     ? order
                     : ReloadOrderManager.NO_ORDER;
+        }
+        return result;
+    }
+
+    private static <T> long[] collectTickDeadlines(
+            final LevelChunkTicks<T> container,
+            final List<SavedTick<T>> savedTicks,
+            final long snapshotGameTime
+    ) {
+        if (savedTicks.isEmpty()) {
+            return null;
+        }
+        final Map<TickOrderKey, Long> liveDeadlines = new HashMap<>();
+        container.getAll().forEach(tick -> liveDeadlines.put(
+                new TickOrderKey(tick.type(), tick.pos().asLong()),
+                tick.triggerTick()
+        ));
+        final Map<TickOrderKey, Long> pendingDeadlines =
+                ((ScheduledTickContainerOrderAccess) container).cbtc$getRestoredPendingDeadlines();
+        final long[] result = new long[savedTicks.size()];
+        for (int index = 0; index < savedTicks.size(); index++) {
+            final SavedTick<T> savedTick = savedTicks.get(index);
+            final TickOrderKey key = new TickOrderKey(savedTick.type(), savedTick.pos().asLong());
+            Long deadline = liveDeadlines.get(key);
+            if (deadline == null && pendingDeadlines != null) {
+                deadline = pendingDeadlines.get(key);
+            }
+            if (deadline == null) {
+                deadline = snapshotGameTime + savedTick.delay();
+            }
+            result[index] = deadline;
         }
         return result;
     }
