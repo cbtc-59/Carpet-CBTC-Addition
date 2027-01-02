@@ -38,7 +38,7 @@ public final class CarpetCbtcAdditionExtension implements CarpetExtension {
 
     @Override
     public void onServerLoaded(MinecraftServer server) {
-        ChunkReloadFixesController.onServerLoaded(CarpetServer.settingsManager);
+        ChunkReloadFixesController.onServerLoaded(server, CarpetServer.settingsManager);
     }
 
     @Override

@@ -7,7 +7,8 @@
 Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供假人重登地图
 内存泄漏修复，以及区块卸载重载后的执行顺序与矿车瞬态状态恢复。
 
-本扩展的 12 条规则全部默认关闭，安装后不会主动改变游戏行为。重载修复规则恢复
+本扩展的 12 条规则安装后不会主动改变游戏行为：10 条重载修复子规则和假人修复
+默认关闭，总控默认为 `custom`。重载修复规则恢复
 区块重载前后的顺序、到期时刻或状态，不强制按坐标排序。
 
 ## 前置要求
@@ -35,12 +36,14 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
 2. 安装 Carpet 26.1。
 3. 从 [GitHub Releases](https://github.com/cbtc-59/Carpet-CBTC-Addition/releases) 下载模组
    jar，或使用本地构建产物，放入实例的 `mods/` 目录。
-4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启需要使用的规则。
+4. 启动游戏或服务端后，按需通过 `/carpet <规则名> true` 开启需要使用的规则；
+   需要跨重启保留的设置使用 `/carpet setDefault <规则名> <值>` 或写入 `carpet.conf`。
 
 ## Carpet 规则
 
-扩展共注册 12 条 Carpet 规则，全部默认关闭。可在 `carpet.conf` 中配置，或使用
-`/carpet <规则名> <true|false>` 开关。
+扩展共注册 12 条 Carpet 规则：10 条重载修复子规则和假人修复默认关闭，总控默认
+`custom`。可在 `carpet.conf` 中配置，或使用 `/carpet <规则名> <值>` 临时开关；
+使用 `/carpet setDefault <规则名> <值>` 可将设置写入 `carpet.conf` 并跨重启保留。
 全部规则同时归入 `CBTC` 分类，可在 `/carpet` 的分类列表中快速筛选。
 
 ### 假人重登地图泄漏修复（默认关闭）
@@ -50,12 +53,13 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
   `carriedByPlayers` 和 `carriedBy` 引用，修复假人高频重登后地图数据持续持有旧假人
   实例导致的内存泄漏。它不修改地图内容，也不改变假人在线期间的行为。
 
-### 区块重载修复总控（默认关闭）
+### 区块重载修复总控（默认 `custom`）
 
-- `chunkReloadFixes`（区块重载修复总控）：从关闭切换到开启时，打开下方全部 10 条
-  重载修复规则；从开启切换到关闭时，关闭全部 10 条。单独开关下方规则不会反向改变
-  总控。启动加载 `carpet.conf` 时，总控只加载自身的值，不会改动下方 10 条规则；总控
-  联动只在服务器运行中发生实际开关切换时触发。
+- `chunkReloadFixes`（区块重载修复总控，三态）：`true` 强制开启下方全部 10 条重载
+  修复规则，`false` 强制关闭全部 10 条，`custom` 不联动、由各子规则独立配置。
+  `true` 和 `false` 在运行中切换时立即生效，也会在打开世界时按总控值重新应用；
+  `custom` 不改动子规则。`true`/`false` 模式下直接修改子规则会被拒绝，需要先切换到
+  `custom`。总控默认值为 `custom`。
 
 ### 重载顺序与瞬态状态修复（默认关闭）
 
@@ -86,21 +90,30 @@ Carpet CBTC Addition 是一个面向 Minecraft 26.1.2 的 Carpet 扩展，提供
   `onRails` 标记和旧矿车行为的 `targetDeltaMovement`，避免区块重载后首 tick 的运动
   状态被重置。该规则不保存 `NewMinecartBehavior` 的客户端插值缓存。
 
-开启规则示例：
+开启全部重载修复（仅本次运行）：
+
+```text
+/carpet chunkReloadFixes true
+```
+
+跨重启保留全开：
+
+```text
+/carpet setDefault chunkReloadFixes true
+```
+
+切到自定义模式后，可独立开关子规则：
+
+```text
+/carpet setDefault chunkReloadFixes custom
+/carpet setDefault scheduledTickOrderFix true
+/carpet setDefault scheduledTickTimelineFix false
+```
+
+假人修复示例：
 
 ```text
 /carpet fakePlayerReloginMapLeakFix true
-/carpet chunkReloadFixes true
-/carpet scheduledTickOrderFix true
-/carpet scheduledTickTimelineFix true
-/carpet blockEntityTickOrderFix true
-/carpet minecartItemTickOrderFix true
-/carpet blockEventQueueFix true
-/carpet movingPistonProgressFix true
-/carpet entityQueryOrderFix true
-/carpet chunkTickOrderFix true
-/carpet gameEventListenerOrderFix true
-/carpet minecartTransientStateFix true
 ```
 
 ## 兼容性与测试
